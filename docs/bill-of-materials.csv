@@ -1,0 +1,64 @@
+Subsystem,Component,Qty,Unit / specification,Role,Price (USD),Status
+Perfusion and oxygenation core,Terumo CAPIOX RX15 oxygenator-reservoir with integrated heat exchanger,1,CAPIOX RX15,Main gas exchange and primary heat exchange,301,Keep
+Perfusion and oxygenation core,DIP1500 peristaltic pumps,2,24 V,Independent PV and HA branch pumping,394,Keep
+Flow sensing,SONOTEC SONOFLOW CO.55,3,Clamp-on ultrasonic,"PV, HA, and drainage/return flow monitoring",450,Keep
+Flow control,BIO-CHEM pinch valves 075P2N012-50S,3,12 V,Branch and bypass/drain line occlusion/control,378,Optional support
+Thermal system,Immersion circulator,1,"220 V AC, 800–1000 W",NMP heating and rewarming,180,Keep
+Thermal system,Insulated water reservoir,1,5 L,HOPE cooling / thermal reservoir,25,Keep
+Thermal system,12 V DC thermal circulation pump,1,12 V,Reservoir mixing during cooling,30,Keep
+Flow conditioning,D1606-6B compliance dampeners,2,Inline dampeners,Reduce peristaltic ripple in PV and HA branches,90,Keep
+Control and interface,Arduino Mega 2560,2,Microcontroller,Main control and secondary drive/control logic,116,Keep
+Control and interface,LCD touchscreen,1,7 in,User interface,45,Keep
+Power system,LiFePO4 battery,1,2560 Wh,Main portable power source,500,Keep
+Tubing and fluid path,"Silicone tubing, 9.5 mm ID × ~13 mm OD",1 m,Main supply line,Main high-flow line,25,Keep
+Tubing and fluid path,"Silicone tubing, 8 mm ID × 11 mm OD",4 lengths,Each 2.55 m,HA and PV branch delivery lines,64,Keep
+Tubing and fluid path,"Silicone tubing, 8 mm OD short segments",Short sections,Fittings / T-connections,Short structured tubing segments,16,Keep
+Tubing and fluid path,"Silicone tubing, 12.7 mm ID × ~16–17 mm OD",2 m,Hepatic venous drainage,Low-resistance passive drainage,35,Keep
+Gas-side tubing,"PVC tubing, 3/8"" ID × 1/2"" OD",As listed,Auxiliary gas lines,Gas delivery and vent lines,13,Keep
+Tubing and fluid path,"Rigid tubing, 8 mm OD short sections",As listed,Structured rigid sections,Routing around pumps and sensors,10.62,Keep
+Cannulation,Liver cannulas: 24 Fr PV + 12–14 Fr HA,Set,PV and HA cannulas,Organ cannulation,30,Keep
+Connectors,"1/4"" Luer bulkhead adapters, female",3,Bulkhead hose-barb,Sterile sampling / pressure ports,12,Keep
+Connectors,Male Luer-lock connectors,Pack,Standard,Sensor and sampling interfaces,15.89,Keep
+Connectors,Female Luer-lock connectors,Pack,Standard,Sensor and sampling interfaces,14.98,Keep
+Connectors,"5/16"" barbed bulkhead fittings",10,8 mm bulkhead,Chamber wall penetrations,38,Keep
+Connectors,PP straight bulkhead M10–6,2,Thread to 6 mm barb,Organ chamber lid ports,11,Keep
+Reducers,Reducer barbs 8→6 mm,4,Straight reducers,Cannula interface approach sections,6.52,Keep
+Reducers,Reducer barbs 6→4 mm,3,Straight reducers,Compact sensor / sampling modules,17.97,Keep
+Splitters,"Y-connectors, 8 mm barbed",Pack,8 mm Y-shape,Main split upstream of branches,12.82,Keep
+Connectors,8 mm straight barbed fittings,2,Inline unions,Straight tubing connections,2.04,Keep
+Gas-side connectors,"Brass barb × 1/4"" NPT adapters",Pair,"3/8"" barb to 1/4"" NPT",Gas-line and port connections,3,Keep
+Connectors,Adapters G1/4 → 8 mm,2,Thread-to-barb,Reservoir and oxygenator ports,9,Keep
+Sterility and chamber support,HEPA inline filters,2,"5/16"" barb HEPA",Chamber lid vent and gas conditioning,38,Keep
+Sterility and chamber support,Filtered vent caps,2,Sterile vent caps,Reservoir headspace and sampling port vents,20,Keep
+Drainage and monitoring,Bile collection bags,2,Sterile urine-style bags,Bile drainage collection,6,Keep
+Chamber support,SAMLA clear box with lid,2,39 × 28 × 14 cm,Primary organ chamber and secondary tray,8,Keep
+Chamber support,Foam support block,1,Custom-cut,Elevates liver and protects vasculature,28,Keep
+Sterility and chamber support,Sterile drapes,3,Fenestrated covers,Chamber wet workspace cover,7.5,Keep
+Mounting and sealing,Magnet nuts,Pack,25 × 3–5 mm,Magnetic closure / modular fixture points,5,Keep
+Mounting and sealing,Hose clamps,10,Stainless steel,Secure barbed tubing joints,5,Keep
+Mounting and sealing,PTFE / Teflon thread-seal tape,1,Thread sealant,NPT and G-thread ports,4,Keep
+Mounting and sealing,RTV silicone sealant,1 tube,Silicone sealant,Chamber and lid penetrations,12,Keep
+Mounting and sealing,O-ring assortment,Pack,Silicone,Threaded sensor port seals,8,Keep
+Thermal support,"Low-profile heating blanket, 37 °C",1,Local heating element,Supplemental organ-side warming,35,Optional
+Environmental monitoring,Hygrometer / humidity sensor,1,Chamber sensor,Chamber humidity monitoring,15,Optional
+Temperature sensing,DS18B20 digital temperature sensors,3-pack,Waterproof digital probes,Reservoir and branch temperature monitoring,19,Keep
+pH sensing,Atlas Scientific EZO pH circuit + probe,2,Inline pH,Perfusate pH monitoring,74,Keep
+DO sensing,Atlas Scientific EZO DO dissolved oxygen circuit + probe,2,Dissolved oxygen,Pre-liver and post-liver oxygen monitoring,78,Keep
+Pressure sensing,Pressure sensor / amplifier,4,Piezoresistive transducers,Pre/post-valve and branch pressure monitoring,24,Keep
+Power system,"12 V DC power adapter, 2 A",2,12 V,"Pinch valves, thermostat, thermal circulation pump",15,Keep
+Power system,"DC–AC 220 V inverter, 1000 W",1,220 V AC output,Powers immersion circulator from battery,35,Keep
+Power system,24 V step-up regulator,1,Boost 12.8 V to 24 V,Powers both DIP1500 pumps,15,Keep
+Power system,14 V step-up regulator,1,Boost 12.8 V to 14 V,Powers SONOTEC flow sensors,10,Keep
+Power system,Step-down voltage regulators,5,Buck converters,"12 V, 10 V, 5 V, 7.5 V rails",36.55,Keep
+Power distribution,12.8 V DC busbars + 120 A main fuse + AWG 6 wire,Set,Distribution set,Protected power distribution,35,Keep
+Power switching,Solid-state relays,2,SSR,Heater / thermal unit and main pump load control,90,Keep
+Electronics support,Solderless breadboard,1,Prototype board,Interface conditioning circuits,22,Optional support
+Electronics support,Jumper wires,Assorted pack,Wiring set,Arduino and sensor prototyping,11,Optional support
+Electronics support,Adjustable step-up regulators,2,Boost modules,Rail tuning during commissioning,10,Optional support
+Mock testing,"Gelatin liver phantom, beef gelatin",2,Phantom model,"Calibration, cannulation, hydraulic verification",10,Optional
+Mock testing,Silicone modeling balloons / vessel analogues,5,Vessel surrogate,HA and PV pathways in phantom,99.75,Optional
+Manual control / setup,Manual pinch valves,5,Flow-Rite PV-3W style,"Local flow adjustment, de-airing, setup",36.55,Keep
+Protocol ,ISO 10993,1,-,Standard for biological evaluation of medical devices,220,Keep
+Protocol ,ISO 14971,1,-,Standard for risk management of medical devices,220,Keep
+Perfusate/fluid path,Glycerol ,4,3L,Component of perfusate mixture,56,Keep
+Perfusate/fluid path,Xanthan Gum Powder ,6,100g,Component of perfusate mixture,24,Keep

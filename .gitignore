@@ -1,0 +1,10 @@
+# Figures the MATLAB scripts write when run
+*.png
+# MATLAB autosave
+*.asv
+
+# CAD lives on the GitHub release (files exceed GitHub's 100 MB limit)
+*.f3z
+
+__pycache__/
+.DS_Store

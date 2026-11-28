@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiTemp Clinical Interface</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for real-time graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #020617; /* Very dark slate, almost black */
+            --panel-bg: #0f172a;
+            --text-main: #f8fafc;
+            --theme-color: #64748b; /* Standby Grey */
+            --theme-border: #334155;
+        }
+
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-main); 
+            font-family: ui-sans-serif, system-ui, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .clinical-panel { 
+            background: var(--panel-bg); 
+            border: 1px solid var(--theme-border); 
+            border-top: 4px solid var(--theme-color);
+            transition: all 0.3s ease;
+        }
+
+        /* FSM UI States */
+        body.state-hope {
+            --theme-color: #0ea5e9; /* Sky Blue */
+            --theme-border: #0284c7;
+        }
+
+        body.state-nmp {
+            --theme-color: #10b981; /* Emerald Green */
+            --theme-border: #059669;
+        }
+        
+        body.state-rewarm {
+            --theme-color: #f59e0b; /* Amber */
+            --theme-border: #d97706;
+        }
+
+        body.state-alarm {
+            --theme-color: #ef4444; /* Red */
+            --theme-border: #dc2626;
+            --bg-color: #450a0a;
+            --panel-bg: #7f1d1d;
+        }
+
+        .mono-num { font-family: 'Courier New', Courier, monospace; font-weight: bold; }
+        
+        /* Custom Scrollbar for table */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: var(--theme-border); border-radius: 4px; }
+
+        /* Modal Styles */
+        #modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            z-index: 50;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+<body class="state-standby p-4 flex flex-col space-y-4">
+
+    <!-- HEADER & STATUS BAR -->
+    <header class="flex justify-between items-end border-b-2 border-slate-800 pb-2">
+        <div>
+            <h1 class="text-2xl font-bold uppercase tracking-widest text-slate-200">BiTemp <span class="text-slate-500">Perfusion</span></h1>
+            <p class="text-xs text-slate-500 uppercase font-mono">Organ ID: LVR-8292 | Team 21</p>
+        </div>
+        
+        <div class="text-center flex-1">
+            <span id="ui-state-text" class="text-2xl font-black tracking-widest uppercase" style="color: var(--theme-color);">SYSTEM STANDBY</span>
+        </div>
+
+        <div class="text-right flex space-x-6">
+            <div>
+                <p class="text-[10px] text-slate-500 uppercase">System Time</p>
+                <p class="text-lg mono-num text-slate-300" id="clock">00:00:00</p>
+            </div>
+            <div>
+                <p class="text-[10px] text-slate-500 uppercase">LAN Link</p>
+                <div class="flex items-center space-x-2 mt-1">
+                    <div class="h-3 w-3 rounded-full bg-emerald-500"></div>
+                    <span class="text-xs font-bold text-slate-300 uppercase">Active</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- COMMAND CENTER ROW -->
+    <section class="clinical-panel p-4 flex items-center justify-between shadow-lg">
+        <div class="flex items-center space-x-4">
+            <span class="text-xs font-bold uppercase text-slate-400 tracking-widest mr-4">Protocol<br>Controls</span>
+            
+            <button onclick="requestStateChange('hope')" class="px-6 py-3 border-2 border-sky-600 text-sky-400 hover:bg-sky-900/50 uppercase font-bold tracking-wider transition-colors">
+                Initiate HOPE
+            </button>
+            <button onclick="requestStateChange('rewarm')" class="px-6 py-3 border-2 border-amber-600 text-amber-400 hover:bg-amber-900/50 uppercase font-bold tracking-wider transition-colors">
+                Trigger Rewarm
+            </button>
+            <button onclick="requestStateChange('nmp')" class="px-6 py-3 border-2 border-emerald-600 text-emerald-400 hover:bg-emerald-900/50 uppercase font-bold tracking-wider transition-colors">
+                Initiate NMP
+            </button>
+        </div>
+
+        <div class="flex items-center space-x-4 border-l pl-6 border-slate-700">
+            <input type="password" id="auth-token" value="BiTempSecure" class="bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-center text-slate-300 font-mono focus:outline-none focus:border-slate-400 w-32" placeholder="Auth Token">
+            <button onclick="requestStateChange('standby')" class="px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white uppercase font-bold tracking-wider transition-colors">
+                Halt System
+            </button>
+        </div>
+    </section>
+
+    <!-- REAL-TIME GRAPHS & VITALS -->
+    <section class="flex-1 grid grid-cols-3 gap-4 min-h-0">
+        
+        <!-- Temp Chart -->
+        <div class="clinical-panel p-4 flex flex-col">
+            <div class="flex justify-between items-start mb-2">
+                <div>
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Perfusate Temp</h2>
+                    <p class="text-[10px] text-slate-500 uppercase mt-1">Target: <span id="ui-target-temp" class="mono-num">0.0</span> °C</p>
+                </div>
+                <div class="text-right">
+                    <span id="ui-val-temp" class="text-5xl mono-num" style="color: var(--theme-color);">--.-</span>
+                    <span class="text-lg text-slate-500">°C</span>
+                </div>
+            </div>
+            <div class="flex-1 relative w-full h-full border-t border-slate-800 pt-2">
+                <canvas id="chartTemp"></canvas>
+            </div>
+        </div>
+
+        <!-- Flow Chart -->
+        <div class="clinical-panel p-4 flex flex-col">
+            <div class="flex justify-between items-start mb-2">
+                <div>
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Total Flow Rate</h2>
+                    <p class="text-[10px] text-slate-500 uppercase mt-1">Target: <span id="ui-target-flow" class="mono-num">0</span> mL/min</p>
+                </div>
+                <div class="text-right">
+                    <span id="ui-val-flow" class="text-5xl mono-num" style="color: var(--theme-color);">---</span>
+                    <span class="text-lg text-slate-500">mL/m</span>
+                </div>
+            </div>
+            <div class="flex-1 relative w-full h-full border-t border-slate-800 pt-2">
+                <canvas id="chartFlow"></canvas>
+            </div>
+        </div>
+
+        <!-- Pressure Chart -->
+        <div class="clinical-panel p-4 flex flex-col">
+            <div class="flex justify-between items-start mb-2">
+                <div>
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest">PV Pressure</h2>
+                    <p class="text-[10px] text-slate-500 uppercase mt-1">Safe Limit: < 12 mmHg</p>
+                </div>
+                <div class="text-right">
+                    <span id="ui-val-pres" class="text-5xl mono-num" style="color: var(--theme-color);">--.-</span>
+                    <span class="text-lg text-slate-500">mmHg</span>
+                </div>
+            </div>
+            <div class="flex-1 relative w-full h-full border-t border-slate-800 pt-2">
+                <canvas id="chartPres"></canvas>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- DATA RECORD TABLE -->
+    <section class="h-48 clinical-panel flex flex-col">
+        <div class="px-4 py-2 bg-slate-900 border-b border-slate-800 flex justify-between items-center">
+            <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest">System Record Log</h2>
+            <button onclick="triggerFakeAlarm()" class="text-[10px] text-red-500 border border-red-900 px-2 py-1 hover:bg-red-900/30 uppercase">Test Alarm Event</button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-0">
+            <table class="w-full text-left text-xs font-mono">
+                <thead class="sticky top-0 bg-slate-900 text-slate-500 shadow-sm border-b border-slate-800">
+                    <tr>
+                        <th class="px-4 py-2 w-24">Time</th>
+                        <th class="px-4 py-2 w-32">Active Phase</th>
+                        <th class="px-4 py-2">Temp (°C)</th>
+                        <th class="px-4 py-2">Flow (mL/m)</th>
+                        <th class="px-4 py-2">Pres (mmHg)</th>
+                        <th class="px-4 py-2 w-1/3">Event / Status Note</th>
+                    </tr>
+                </thead>
+                <tbody id="record-table" class="text-slate-300 divide-y divide-slate-800/50">
+                    <!-- Rows generated by JS -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- CONFIRMATION MODAL (Safety Feature) -->
+    <div id="modal-overlay" class="flex">
+        <div class="bg-slate-900 border-2 border-slate-600 p-8 max-w-lg w-full text-center">
+            <h3 class="text-2xl font-bold uppercase tracking-widest text-white mb-2" id="modal-title">Confirm State Change</h3>
+            <p class="text-slate-400 mb-8 text-sm" id="modal-desc">Clinical authorization required to change perfusion parameters.</p>
+            
+            <div class="flex space-x-4">
+                <button onclick="closeModal()" class="flex-1 py-4 border border-slate-600 text-slate-300 hover:bg-slate-800 uppercase font-bold tracking-wider transition-colors">Cancel</button>
+                <button onclick="confirmStateChange()" id="modal-confirm-btn" class="flex-1 py-4 border-2 uppercase font-bold tracking-wider transition-colors">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- UI LOGIC & CHART SCRIPT -->
+    <script>
+        // Clock Update
+        setInterval(() => {
+            document.getElementById('clock').innerText = new Date().toLocaleTimeString('en-GB');
+        }, 1000);
+
+        // FSM State Variables
+        let pendingState = null;
+        let activeState = 'standby';
+        const body = document.body;
+        const textState = document.getElementById('ui-state-text');
+        const modal = document.getElementById('modal-overlay');
+        const tableBody = document.getElementById('record-table');
+
+        // Simulation Data
+        let simData = { temp: 22.0, flow: 0, pres: 0.0, targetT: 0, targetF: 0 };
+        const maxDataPoints = 30; // 30 seconds of history on the graphs
+
+        // Configuration for all 3 charts
+        const commonChartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false, // Turn off animation for rigid clinical look
+            plugins: { legend: { display: false }, tooltip: { enabled: false } },
+            elements: { point: { radius: 0 }, line: { borderWidth: 2, tension: 0.1 } },
+            scales: {
+                x: { display: false }, // Hide X axis
+                y: { position: 'right', grid: { color: '#1e293b' }, ticks: { color: '#64748b', font: { family: 'monospace' } } }
+            }
+        };
+
+        // Initialize Charts
+        const ctxTemp = document.getElementById('chartTemp').getContext('2d');
+        const chartTemp = new Chart(ctxTemp, { type: 'line', data: { labels: Array(maxDataPoints).fill(''), datasets: [{ data: Array(maxDataPoints).fill(null), borderColor: '#64748b' }] }, options: { ...commonChartOptions, scales: { ...commonChartOptions.scales, y: { ...commonChartOptions.scales.y, min: 0, max: 45 } } } });
+
+        const ctxFlow = document.getElementById('chartFlow').getContext('2d');
+        const chartFlow = new Chart(ctxFlow, { type: 'line', data: { labels: Array(maxDataPoints).fill(''), datasets: [{ data: Array(maxDataPoints).fill(null), borderColor: '#64748b' }] }, options: { ...commonChartOptions, scales: { ...commonChartOptions.scales, y: { ...commonChartOptions.scales.y, min: 0, max: 1500 } } } });
+
+        const ctxPres = document.getElementById('chartPres').getContext('2d');
+        const chartPres = new Chart(ctxPres, { type: 'line', data: { labels: Array(maxDataPoints).fill(''), datasets: [{ data: Array(maxDataPoints).fill(null), borderColor: '#64748b' }] }, options: { ...commonChartOptions, scales: { ...commonChartOptions.scales, y: { ...commonChartOptions.scales.y, min: 0, max: 20 } } } });
+
+        // Chart color update helper
+        function updateChartColors(color) {
+            chartTemp.data.datasets[0].borderColor = color; chartTemp.update();
+            chartFlow.data.datasets[0].borderColor = color; chartFlow.update();
+            chartPres.data.datasets[0].borderColor = color; chartPres.update();
+        }
+
+        // Modal Logic
+        function requestStateChange(newState) {
+            pendingState = newState;
+            const title = document.getElementById('modal-title');
+            const desc = document.getElementById('modal-desc');
+            const btn = document.getElementById('modal-confirm-btn');
+
+            if(newState === 'hope') {
+                title.innerText = "Initiate HOPE Mode";
+                desc.innerText = "Set parameters: 8°C Target | 150 mL/min Flow";
+                btn.className = "flex-1 py-4 border-2 border-sky-600 bg-sky-900/50 hover:bg-sky-600 text-sky-100 uppercase font-bold tracking-wider transition-colors";
+            } else if(newState === 'rewarm') {
+                title.innerText = "Trigger Rewarming";
+                desc.innerText = "Set parameters: 0.5°C/min Ramp | 500 mL/min Flow";
+                btn.className = "flex-1 py-4 border-2 border-amber-600 bg-amber-900/50 hover:bg-amber-600 text-amber-100 uppercase font-bold tracking-wider transition-colors";
+            } else if(newState === 'nmp') {
+                title.innerText = "Initiate NMP Mode";
+                desc.innerText = "Set parameters: 37°C Target | 1200 mL/min Flow";
+                btn.className = "flex-1 py-4 border-2 border-emerald-600 bg-emerald-900/50 hover:bg-emerald-600 text-emerald-100 uppercase font-bold tracking-wider transition-colors";
+            } else if(newState === 'standby') {
+                title.innerText = "Halt System";
+                desc.innerText = "WARNING: Pumps and heater will be disabled immediately.";
+                btn.className = "flex-1 py-4 border-2 border-slate-500 bg-slate-800 hover:bg-slate-600 text-white uppercase font-bold tracking-wider transition-colors";
+            }
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() { modal.style.display = 'none'; pendingState = null; }
+
+        function confirmStateChange() {
+            activeState = pendingState;
+            closeModal();
+            
+            body.classList.remove('state-standby', 'state-hope', 'state-rewarm', 'state-nmp', 'state-alarm');
+            body.classList.add(`state-${activeState}`);
+
+            let colorHex = '#64748b'; // Standby Grey
+            if(activeState === 'standby') { textState.innerText = "SYSTEM STANDBY"; simData.targetT = 0; simData.targetF = 0; }
+            if(activeState === 'hope') { textState.innerText = "HOPE MODE - COOLING"; simData.targetT = 8.0; simData.targetF = 150; colorHex = '#0ea5e9'; }
+            if(activeState === 'rewarm') { textState.innerText = "REWARMING RAMP"; simData.targetT = 37.0; simData.targetF = 500; colorHex = '#f59e0b'; }
+            if(activeState === 'nmp') { textState.innerText = "NMP MODE - STABLE"; simData.targetT = 37.0; simData.targetF = 1200; colorHex = '#10b981'; }
+
+            document.getElementById('ui-target-temp').innerText = simData.targetT.toFixed(1);
+            document.getElementById('ui-target-flow').innerText = simData.targetF;
+            updateChartColors(colorHex);
+            
+            logToTable(`Protocol changed to ${activeState.toUpperCase()} mode.`);
+        }
+
+        function triggerFakeAlarm() {
+            body.classList.remove('state-standby', 'state-hope', 'state-rewarm', 'state-nmp');
+            body.classList.add('state-alarm');
+            textState.innerText = "CRITICAL ALARM";
+            simData.pres = 14.5;
+            updateChartColors('#ef4444');
+            logToTable("CRITICAL ALARM: Pressure limit exceeded. System Halted.");
+        }
+
+        // Table Logging Function
+        function logToTable(eventNote = "") {
+            const row = document.createElement('tr');
+            
+            // Add red color to row if it's an alarm
+            if (activeState === 'alarm' || eventNote.includes('ALARM')) {
+                row.classList.add('bg-red-900/20', 'text-red-300');
+            } else if (eventNote !== "") {
+                // Highlight manual event changes
+                row.classList.add('bg-slate-800/50', 'text-white');
+            }
+
+            row.innerHTML = `
+                <td class="px-4 py-1.5 border-r border-slate-800/50">${new Date().toLocaleTimeString('en-GB')}</td>
+                <td class="px-4 py-1.5 border-r border-slate-800/50 uppercase font-bold" style="color: var(--theme-color)">${activeState}</td>
+                <td class="px-4 py-1.5 border-r border-slate-800/50">${simData.temp.toFixed(1)}</td>
+                <td class="px-4 py-1.5 border-r border-slate-800/50">${Math.round(simData.flow)}</td>
+                <td class="px-4 py-1.5 border-r border-slate-800/50">${simData.pres.toFixed(1)}</td>
+                <td class="px-4 py-1.5">${eventNote || "Periodic Log"}</td>
+            `;
+            
+            tableBody.insertBefore(row, tableBody.firstChild);
+            
+            // Keep table from growing infinitely
+            if (tableBody.children.length > 50) {
+                tableBody.removeChild(tableBody.lastChild);
+            }
+        }
+
+        // Simulation Update Loop (Runs every second)
+        setInterval(() => {
+            if(body.classList.contains('state-alarm')) return;
+
+            // Fake physics toward targets
+            if (simData.temp > simData.targetT + 0.5) simData.temp -= Math.random() * 0.4 + 0.1;
+            if (simData.temp < simData.targetT - 0.5) simData.temp += Math.random() * 0.4 + 0.1;
+            
+            if (simData.flow < simData.targetF) simData.flow += 25;
+            if (simData.flow > simData.targetF) simData.flow -= 25;
+
+            // Add slight natural noise
+            simData.temp += (Math.random() - 0.5) * 0.1;
+            simData.flow += (Math.random() - 0.5) * 5;
+
+            // Pressure tied to flow
+            simData.pres = (simData.flow / 1500) * 10 + (Math.random() * 0.8);
+
+            // Cap limits
+            if(simData.temp < 0) simData.temp = 0;
+            if(simData.flow < 0) simData.flow = 0;
+            if(simData.pres < 0) simData.pres = 0;
+
+            // Update Big Numbers
+            document.getElementById('ui-val-temp').innerText = simData.temp.toFixed(1);
+            document.getElementById('ui-val-flow').innerText = Math.round(simData.flow);
+            document.getElementById('ui-val-pres').innerText = simData.pres.toFixed(1);
+
+            // Update Charts
+            chartTemp.data.datasets[0].data.shift(); chartTemp.data.datasets[0].data.push(simData.temp); chartTemp.update();
+            chartFlow.data.datasets[0].data.shift(); chartFlow.data.datasets[0].data.push(simData.flow); chartFlow.update();
+            chartPres.data.datasets[0].data.shift(); chartPres.data.datasets[0].data.push(simData.pres); chartPres.update();
+
+        }, 1000);
+
+        // Record to table every 5 seconds
+        setInterval(() => {
+            if(!body.classList.contains('state-alarm')) logToTable();
+        }, 5000);
+
+        // Initial log
+        logToTable("System Booted. Awaiting commands.");
+
+    </script>
+</body>
+</html>

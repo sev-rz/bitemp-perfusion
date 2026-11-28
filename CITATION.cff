@@ -1,0 +1,60 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "BiTemp Perfusion: A Sequential HOPE-NMP System for Optimized Liver Transplantation Outcomes"
+abstract: "Design package for a low-cost liver perfusion platform that combines hypothermic oxygenated perfusion (HOPE) with normothermic machine perfusion (NMP): MATLAB models, Fusion 360 CAD, control electronics and a bill of materials. NYU Abu Dhabi Senior Design Capstone Project, Group 21."
+type: software
+authors:
+  - given-names: "Sevinch"
+    family-names: "Rakhmon-Zoda"
+    affiliation: "New York University Abu Dhabi"
+    orcid: "https://orcid.org/0009-0009-5944-4320"
+  - given-names: "Zhansaya"
+    family-names: "Makhambetova"
+    affiliation: "New York University Abu Dhabi"
+  - given-names: "Sayda"
+    family-names: "Abusalih"
+    affiliation: "New York University Abu Dhabi"
+  - given-names: "Khaoula"
+    family-names: "Achab"
+    affiliation: "New York University Abu Dhabi"
+  - given-names: "Bethel"
+    family-names: "Sisay"
+    affiliation: "New York University Abu Dhabi"
+repository-code: "https://github.com/sev-rz/bitemp-perfusion"
+version: "1.0"
+date-released: "2026-11-29"
+keywords:
+  - machine perfusion
+  - liver transplantation
+  - HOPE
+  - NMP
+  - capstone
+preferred-citation:
+  type: report
+  title: "BiTemp Perfusion: A Sequential HOPE-NMP System for Optimized Liver Transplantation Outcomes"
+  authors:
+    - given-names: "Sevinch"
+      family-names: "Rakhmon-Zoda"
+      affiliation: "New York University Abu Dhabi"
+      orcid: "https://orcid.org/0009-0009-5944-4320"
+    - given-names: "Zhansaya"
+      family-names: "Makhambetova"
+      affiliation: "New York University Abu Dhabi"
+    - given-names: "Sayda"
+      family-names: "Abusalih"
+      affiliation: "New York University Abu Dhabi"
+    - given-names: "Khaoula"
+      family-names: "Achab"
+      affiliation: "New York University Abu Dhabi"
+    - given-names: "Bethel"
+      family-names: "Sisay"
+      affiliation: "New York University Abu Dhabi"
+  institution:
+    name: "New York University Abu Dhabi"
+    city: "Abu Dhabi"
+    country: "AE"
+  department: "Engineering Division"
+  date-published: "2026-05-08"
+  year: 2026
+  notes: "Senior Design Capstone Project, Group 21. Faculty advisors: Khalil Ramadi, Kenichiro Kamei."
+  url: "https://github.com/sev-rz/bitemp-perfusion/blob/main/docs/final-report.pdf"
